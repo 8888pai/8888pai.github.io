@@ -25,10 +25,16 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Build static site
-        run: npm run build
-        env:
+        run: |
           # Repo <user>.github.io dilayani di root; repo lain di /<nama-repo>.
-          BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '' || format('/{0}', github.event.repository.name) }}
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          if [[ "$REPO_NAME" == *.github.io ]]; then
+            BASE_PATH=""
+          else
+            BASE_PATH="/$REPO_NAME"
+          fi
+          echo "basePath: '$BASE_PATH'"
+          BASE_PATH="$BASE_PATH" npm run build
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
